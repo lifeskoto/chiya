@@ -3,6 +3,7 @@
    Folders: selfi/  memory/  videos/   (sab small letters)
    ===================================================== */
 const EXTS = ["png", "jpg", "jpeg", "webp"]; // png pehle try hoga
+const AUTO_NEXT = true; // true = video khatam hote hi agli video apne aap upar slide ho jaaye, false = band
 
 const range = (f, a, b) => Array.from({ length: b - a + 1 }, (_, i) => ({ f, n: a + i }));
 function mixAll(...arrs) { // sab folders ki images baari baari se milao
@@ -26,13 +27,13 @@ const PAGES = {
 
 // Shayari: "folder/number": "shayari"
 const SHAYARI = {
-  "selfi/2":  "तेरी एक झलक में सारा जहां मिल गया,\nदिल को मेरे जैसे आशियां मिल गया।",
+  "selfi/2":  "हुस्न की तारीफ़ में क्या लिखूँ तेरे बारे में,\nचाँद भी ठहर जाए तुझे एक नज़र देखने के लिए",
   "selfi/5":  "चाँद भी शरमा जाए तुझे देखकर,\nतू जो मुस्कुराए तो सुबह हो जाए।",
-  "selfi/8":  "ना कोई वादा, ना कोई कसम,\nबस तू साथ रहे, यही है मेरा सनम।",
+  "selfi/8":  "चांदी सोना एक तरफ, तेरा होना एक तरफ,\n एक तरफ तेरी आंखें, जादू टोना एक तरफ।",
   "selfi/11": "तेरे बिना हर लम्हा अधूरा सा लगता है,\nतू पास हो तो हर पल पूरा सा लगता है।",
   "selfi/14": "हज़ारों चेहरों में बस तू ही खास है,\nमेरी हर दुआ में तेरा ही एहसास है।",
   "memory/3": "कुछ यादें वक़्त के साथ भी पुरानी नहीं होतीं,\nवो दिल में रहती हैं, कहानी बनकर।",
-  "memory/9": "साथ बिताए पल ही तो असली दौलत हैं,\nबाकी सब तो आता-जाता है।"
+  "memory/9": "तेरा चेहरा कितना सुहाना लगता है,\nतेरे आगे चाँद पुराना लगता है"
 };
 
 /* =====================================================
@@ -130,12 +131,12 @@ const player = new IntersectionObserver(entries => {
   });
 }, { threshold: 0.6 });
 
-function makeVideo(n, kind) { // kind: "reel" (full screen) ya "tile" (chhota)
+function makeVideo(n, kind, last) { // kind: "reel" (full screen) ya "tile" (chhota)
   const box = document.createElement("div");
   box.className = `vbox ${kind}`;
 
   const v = document.createElement("video");
-  v.muted = !soundOn; v.loop = true; v.playsInline = true; v.preload = "metadata";
+  v.muted = !soundOn; v.loop = !(kind === "reel" && AUTO_NEXT && !last); v.playsInline = true; v.preload = "metadata";
   v.setAttribute("playsinline", "");
 
   const mute = document.createElement("button");
@@ -153,6 +154,13 @@ function makeVideo(n, kind) { // kind: "reel" (full screen) ya "tile" (chhota)
 
   box.onclick = () => (v.paused ? v.play().catch(() => {}) : v.pause()); // touch par play/pause
   box.append(v, mute);
+  if (kind === "reel" && !last) { // swipe ka ishara + video khatam hone par agli video
+    v.onended = () => AUTO_NEXT && box.nextElementSibling?.scrollIntoView({ behavior: "smooth" });
+    const hint = document.createElement("div");
+    hint.className = "hint";
+    hint.innerHTML = "<b>⌃</b>Upar swipe karo";
+    box.appendChild(hint);
+  }
   player.observe(box);
   return box;
 }
@@ -176,11 +184,11 @@ buildPoster(P.poster);
 buildGrid(P.grid);
 if (P.reels && $("reels")) {
   document.documentElement.classList.add("snap");
-  P.reels.forEach(n => $("reels").appendChild(makeVideo(n, "reel")));
+  P.reels.forEach((n, i) => $("reels").appendChild(makeVideo(n, "reel", i === P.reels.length - 1)));
   // browser bina tap ke sound allow nahi karta, isliye ek baar ka tap
   const gate = document.createElement("button");
   gate.className = "gate";
-  gate.innerHTML = "<span>🔊</span>Sound ke saath dekhne ke liye<br>yahan tap karo";
+  gate.innerHTML = "<span>🔊</span>Sound ke saath dekhne ke liye<br>yahan tap karo<br><small>phir upar swipe karke agli video dekho</small>";
   gate.onclick = () => { setSound(true); gate.remove(); };
   document.body.appendChild(gate);
 }

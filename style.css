@@ -137,6 +137,22 @@ h2 {
 /* poora screen wala video */
 #reels { margin: 0 -14px; }
 .reel { height: 100vh; height: 100svh; scroll-snap-align: start; }
+/* "upar swipe karo" ishara */
+.hint {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: .9rem;
+  color: var(--ivory);
+  text-shadow: 0 1px 6px #000;
+  pointer-events: none;
+}
+.hint b { font-size: 1.8rem; line-height: 1; animation: swipe 1.2s ease-in-out infinite; }
+@keyframes swipe { 0%, 100% { transform: translateY(6px); opacity: .5; } 50% { transform: translateY(-8px); opacity: 1; } }
 /* chhota preview video */
 .preview { display: flex; gap: 10px; justify-content: center; }
 .tile { flex: 1; max-width: 190px; aspect-ratio: 9 / 16; border-radius: 12px; }
@@ -222,6 +238,6 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track, .fab i { animation: none; }
+  .track, .fab i, .hint b { animation: none; }
   .card { transition: none; }
 }
